@@ -1,0 +1,9 @@
+<nav search_view="search" color="#EAB308">
+  <view name="overview" default="true" />
+  <view name="case_notes" />
+  <view name="search_notes" />
+  <view name="sync_notes" />
+  <view name="evidence" />
+  <view name="guide" />
+  <view name="search" />
+</nav>

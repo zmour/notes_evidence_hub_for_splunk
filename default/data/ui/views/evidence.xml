@@ -1,0 +1,819 @@
+<dashboard version="2" theme="dark">
+  <label>Evidence register</label>
+  <description>Register screenshots and files for a case: name, type, size and SHA-256.</description>
+  <definition><![CDATA[
+{
+  "title": "Evidence register",
+  "description": "Register screenshots and files for a case: name, type, size and SHA-256.",
+  "dataSources": {
+    "ds_30": {
+      "type": "ds.search",
+      "options": {
+        "query": "| makeresults | eval investigation_id=\"$e_case$\", file_name=\"$e_file$\", sha256=lower(\"$e_sha$\"), size_kb=tonumber(\"$e_size$\"), caption=\"$e_cap$\" | eval result=case(investigation_id=\"\" OR file_name=\"\",\"error\", NOT match(sha256,\"^[0-9a-f]{64}$\"),\"error\", \"$dry$\"=\"true\",\"dry run\", true(),\"applied\"), detail=if(result=\"error\",\"investigation, file name and a 64-hex SHA-256 are required\",\"\") | table result detail investigation_id file_name sha256 size_kb caption",
+        "queryParameters": {
+          "earliest": "$tr.earliest$",
+          "latest": "$tr.latest$"
+        }
+      },
+      "name": "ds_30"
+    },
+    "ds_32": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup neh_evidence_lookup\n| append [| makeresults | eval evidence_id=sha256(\"$e_case$\".\"$e_sha$\"), investigation_id=\"$e_case$\", finding_id=\"\", file_name=\"$e_file$\", mime=case(match(\"$e_file$\",\"(?i)\\.(png|jpe?g|gif)$\"),\"image\", match(\"$e_file$\",\"(?i)\\.pdf$\"),\"pdf\", true(),\"file\"), size_kb=tonumber(\"$e_size$\"), sha256=lower(\"$e_sha$\"), caption=\"$e_cap$\", uploaded_by=\"$env:user$\", uploaded_at=strftime(now(),\"%Y-%m-%d %H:%M:%S\"), updated_by=\"$env:user$\", updated_at=strftime(now(),\"%Y-%m-%d %H:%M:%S\") | fields - _time | where match(sha256,\"^[0-9a-f]{64}$\") AND investigation_id!=\"\"]\n| dedup evidence_id sortby -updated_at\n| where \"$dry$\"=\"false\"\n| outputlookup override_if_empty=false neh_evidence_lookup | table evidence_id file_name sha256",
+        "queryParameters": {
+          "earliest": "$tr.earliest$",
+          "latest": "$tr.latest$"
+        }
+      },
+      "name": "ds_32"
+    }
+  },
+  "visualizations": {
+    "viz_8": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "fillOpacity": 1,
+        "strokeColor": "#2A2F38",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/overview",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_9": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/notes_evidence_hub_for_splunk/icons/home.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/overview",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_10": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Overview**](/app/notes_evidence_hub_for_splunk/overview)",
+        "fontColor": "#C9CED6",
+        "fontSize": "small"
+      }
+    },
+    "viz_11": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "fillOpacity": 1,
+        "strokeColor": "#2A2F38",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/case_notes",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_12": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/notes_evidence_hub_for_splunk/icons/doc.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/case_notes",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_13": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Case notes**](/app/notes_evidence_hub_for_splunk/case_notes)",
+        "fontColor": "#C9CED6",
+        "fontSize": "small"
+      }
+    },
+    "viz_14": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "fillOpacity": 1,
+        "strokeColor": "#2A2F38",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/search_notes",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_15": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/notes_evidence_hub_for_splunk/icons/search.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/search_notes",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_16": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Search**](/app/notes_evidence_hub_for_splunk/search_notes)",
+        "fontColor": "#C9CED6",
+        "fontSize": "small"
+      }
+    },
+    "viz_17": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "fillOpacity": 1,
+        "strokeColor": "#2A2F38",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/sync_notes",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_18": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/notes_evidence_hub_for_splunk/icons/relay.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/sync_notes",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_19": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Sync**](/app/notes_evidence_hub_for_splunk/sync_notes)",
+        "fontColor": "#C9CED6",
+        "fontSize": "small"
+      }
+    },
+    "viz_20": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#EAB308",
+        "fillOpacity": 0.9,
+        "strokeColor": "#EAB308",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/evidence",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_21": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/notes_evidence_hub_for_splunk/icons/clip_on.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/evidence",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_22": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Evidence**](/app/notes_evidence_hub_for_splunk/evidence)",
+        "fontColor": "#101418",
+        "fontSize": "small"
+      }
+    },
+    "viz_23": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "fillOpacity": 1,
+        "strokeColor": "#2A2F38",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/guide",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_24": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/notes_evidence_hub_for_splunk/icons/book.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/notes_evidence_hub_for_splunk/guide",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_25": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Guide**](/app/notes_evidence_hub_for_splunk/guide)",
+        "fontColor": "#C9CED6",
+        "fontSize": "small"
+      }
+    },
+    "viz_26": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "strokeColor": "#EAB308",
+        "strokeOpacity": 0.6,
+        "rx": 10
+      }
+    },
+    "viz_27": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/notes_evidence_hub_for_splunk/icons/app.png",
+        "preserveAspectRatio": true
+      }
+    },
+    "viz_28": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "## Evidence register\nRegister screenshots and files for a case: name, type, size and SHA-256.",
+        "fontColor": "#E6E9EE",
+        "fontSize": "large"
+      }
+    },
+    "viz_29": {
+      "type": "splunk.table",
+      "title": "Preview",
+      "options": {
+        "backgroundColor": "#171A20",
+        "count": 12,
+        "tableFormat": {
+          "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+          "headerBackgroundColor": "> backgroundColor | setColorChannel(tableHeaderBackgroundColorConfig)"
+        },
+        "columnFormat": {
+          "severity": {
+            "rowBackgroundColors": "> table | seriesByName(\"severity\") | matchValue(sevMap)"
+          },
+          "urgency": {
+            "rowBackgroundColors": "> table | seriesByName(\"urgency\") | matchValue(sevMap)"
+          },
+          "status": {
+            "rowBackgroundColors": "> table | seriesByName(\"status\") | matchValue(sevMap)"
+          },
+          "result": {
+            "rowBackgroundColors": "> table | seriesByName(\"result\") | matchValue(sevMap)"
+          }
+        }
+      },
+      "dataSources": {
+        "primary": "ds_30"
+      },
+      "context": {
+        "sevMap": [
+          {
+            "match": "critical",
+            "value": "#DC4E41"
+          },
+          {
+            "match": "high",
+            "value": "#F1813F"
+          },
+          {
+            "match": "medium",
+            "value": "#F8BE34"
+          },
+          {
+            "match": "low",
+            "value": "#53A051"
+          },
+          {
+            "match": "info",
+            "value": "#006D9C"
+          },
+          {
+            "match": "informational",
+            "value": "#006D9C"
+          },
+          {
+            "match": "ok",
+            "value": "#53A051"
+          },
+          {
+            "match": "violation",
+            "value": "#DC4E41"
+          },
+          {
+            "match": "dry run",
+            "value": "#006D9C"
+          },
+          {
+            "match": "applied",
+            "value": "#53A051"
+          },
+          {
+            "match": "error",
+            "value": "#DC4E41"
+          }
+        ]
+      }
+    },
+    "viz_31": {
+      "type": "splunk.table",
+      "title": "Write (runs only with dry run off)",
+      "options": {
+        "backgroundColor": "#171A20",
+        "count": 12,
+        "tableFormat": {
+          "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+          "headerBackgroundColor": "> backgroundColor | setColorChannel(tableHeaderBackgroundColorConfig)"
+        },
+        "columnFormat": {
+          "severity": {
+            "rowBackgroundColors": "> table | seriesByName(\"severity\") | matchValue(sevMap)"
+          },
+          "urgency": {
+            "rowBackgroundColors": "> table | seriesByName(\"urgency\") | matchValue(sevMap)"
+          },
+          "status": {
+            "rowBackgroundColors": "> table | seriesByName(\"status\") | matchValue(sevMap)"
+          },
+          "result": {
+            "rowBackgroundColors": "> table | seriesByName(\"result\") | matchValue(sevMap)"
+          }
+        }
+      },
+      "dataSources": {
+        "primary": "ds_32"
+      },
+      "context": {
+        "sevMap": [
+          {
+            "match": "critical",
+            "value": "#DC4E41"
+          },
+          {
+            "match": "high",
+            "value": "#F1813F"
+          },
+          {
+            "match": "medium",
+            "value": "#F8BE34"
+          },
+          {
+            "match": "low",
+            "value": "#53A051"
+          },
+          {
+            "match": "info",
+            "value": "#006D9C"
+          },
+          {
+            "match": "informational",
+            "value": "#006D9C"
+          },
+          {
+            "match": "ok",
+            "value": "#53A051"
+          },
+          {
+            "match": "violation",
+            "value": "#DC4E41"
+          },
+          {
+            "match": "dry run",
+            "value": "#006D9C"
+          },
+          {
+            "match": "applied",
+            "value": "#53A051"
+          },
+          {
+            "match": "error",
+            "value": "#DC4E41"
+          }
+        ]
+      }
+    },
+    "viz_33": {
+      "type": "splunk.markdown",
+      "title": "Screenshots in response plans",
+      "options": {
+        "backgroundColor": "#171A20",
+        "markdown": "Paste the screenshot into the response plan task as usual, then register it here with its SHA-256 (`Get-FileHash` on Windows, `shasum -a 256` on macOS and Linux) so the evidence pack can prove it was not changed.",
+        "fontColor": "#E6E9EE"
+      }
+    }
+  },
+  "inputs": {
+    "input_1": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "tr",
+        "defaultValue": "-24h@h,now"
+      }
+    },
+    "input_2": {
+      "type": "input.text",
+      "title": "Investigation ID",
+      "options": {
+        "token": "e_case",
+        "defaultValue": ""
+      }
+    },
+    "input_3": {
+      "type": "input.text",
+      "title": "File name",
+      "options": {
+        "token": "e_file",
+        "defaultValue": ""
+      }
+    },
+    "input_4": {
+      "type": "input.text",
+      "title": "SHA-256",
+      "options": {
+        "token": "e_sha",
+        "defaultValue": ""
+      }
+    },
+    "input_5": {
+      "type": "input.text",
+      "title": "Size (KB)",
+      "options": {
+        "token": "e_size",
+        "defaultValue": "0"
+      }
+    },
+    "input_6": {
+      "type": "input.text",
+      "title": "Caption",
+      "options": {
+        "token": "e_cap",
+        "defaultValue": ""
+      }
+    },
+    "input_7": {
+      "type": "input.dropdown",
+      "title": "Dry run",
+      "options": {
+        "token": "dry",
+        "defaultValue": "true",
+        "items": [
+          {
+            "label": "On (preview only)",
+            "value": "true"
+          },
+          {
+            "label": "Off (apply changes)",
+            "value": "false"
+          }
+        ]
+      }
+    }
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {}
+        }
+      }
+    },
+    "tokens": {
+      "default": {
+        "node": {
+          "value": "*"
+        }
+      }
+    }
+  },
+  "layout": {
+    "type": "absolute",
+    "globalInputs": [
+      "input_1",
+      "input_2",
+      "input_3",
+      "input_4",
+      "input_5",
+      "input_6",
+      "input_7"
+    ],
+    "structure": [
+      {
+        "item": "viz_8",
+        "type": "block",
+        "position": {
+          "x": 10,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_9",
+        "type": "block",
+        "position": {
+          "x": 22,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_10",
+        "type": "block",
+        "position": {
+          "x": 52,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_11",
+        "type": "block",
+        "position": {
+          "x": 218,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_12",
+        "type": "block",
+        "position": {
+          "x": 230,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_13",
+        "type": "block",
+        "position": {
+          "x": 260,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_14",
+        "type": "block",
+        "position": {
+          "x": 426,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_15",
+        "type": "block",
+        "position": {
+          "x": 438,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_16",
+        "type": "block",
+        "position": {
+          "x": 468,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_17",
+        "type": "block",
+        "position": {
+          "x": 634,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_18",
+        "type": "block",
+        "position": {
+          "x": 646,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_19",
+        "type": "block",
+        "position": {
+          "x": 676,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_20",
+        "type": "block",
+        "position": {
+          "x": 842,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_21",
+        "type": "block",
+        "position": {
+          "x": 854,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_22",
+        "type": "block",
+        "position": {
+          "x": 884,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_23",
+        "type": "block",
+        "position": {
+          "x": 1050,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_24",
+        "type": "block",
+        "position": {
+          "x": 1062,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_25",
+        "type": "block",
+        "position": {
+          "x": 1092,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_26",
+        "type": "block",
+        "position": {
+          "x": 10,
+          "y": 56,
+          "w": 1420,
+          "h": 104
+        }
+      },
+      {
+        "item": "viz_27",
+        "type": "block",
+        "position": {
+          "x": 26,
+          "y": 72,
+          "w": 72,
+          "h": 72
+        }
+      },
+      {
+        "item": "viz_28",
+        "type": "block",
+        "position": {
+          "x": 112,
+          "y": 68,
+          "w": 980,
+          "h": 84
+        }
+      },
+      {
+        "item": "viz_29",
+        "type": "block",
+        "position": {
+          "x": 10,
+          "y": 174,
+          "w": 1420,
+          "h": 150
+        }
+      },
+      {
+        "item": "viz_31",
+        "type": "block",
+        "position": {
+          "x": 10,
+          "y": 338,
+          "w": 704,
+          "h": 200
+        }
+      },
+      {
+        "item": "viz_33",
+        "type": "block",
+        "position": {
+          "x": 726,
+          "y": 338,
+          "w": 704,
+          "h": 200
+        }
+      }
+    ],
+    "options": {
+      "width": 1440,
+      "height": 572,
+      "display": "auto-scale",
+      "backgroundColor": "#0E1014",
+      "backgroundImage": {
+        "src": "/static/app/notes_evidence_hub_for_splunk/bg.svg",
+        "sizeType": "cover"
+      },
+      "submitButton": true
+    }
+  }
+}
+]]></definition>
+  <meta type="hiddenElements"><![CDATA[{"hideEdit": false, "hideOpenInSearch": false, "hideExport": false}]]></meta>
+</dashboard>
